@@ -1,0 +1,50 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Judo 12 semaines</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#14332b">
+<style>
+:root{--bg:#f3f6f4;--fg:#14211d;--card:#fff;--ac:#14332b;--on:#fff;--belt:#8a5a2b;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a17;--fg:#e8efec;--card:#1a2a25;--ac:#7fc7ac;--on:#0f1a17;--belt:#d29a62}}
+body{margin:0;font:17px/1.45 -apple-system,sans-serif;background:var(--bg);color:var(--fg);padding:env(safe-area-inset-top) 14px calc(90px + env(safe-area-inset-bottom))}
+h1{font-size:26px;border-bottom:8px solid var(--belt);padding-bottom:8px}
+.c{background:var(--card);border-radius:10px;padding:12px;margin:10px 0}
+button,select,input{font:inherit;padding:9px;border-radius:8px;border:1px solid var(--belt);background:var(--card);color:var(--fg)}
+button.on{background:var(--ac);color:var(--on)}
+input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--card)}
+nav button{flex:1;padding:10px 2px;font-size:14px}
+#t{font-size:64px;text-align:center;font-variant-numeric:tabular-nums}
+</style></head><body><h1>Judo 12 semaines</h1><main id="m"></main><nav id="n"></nav>
+<script>
+const K='judo12';let D={w:1,s:'A',cy:'matin',log:[],tests:{},done:{}};
+try{Object.assign(D,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){alert('Sauvegarde impossible')}};
+const S={A:[['Pompes explosives','4×5','4×6','5×5','90 s'],['Squats sautés (gilet dès S5)','4×5','4×6','5×5','90 s'],['Tractions rapides, descente 2 s','4 × ½ max','5 × ½ max','4 × ½ max + gilet','2 min'],['Uchi-komi élastique explosif, 2-3 techniques, par côté','5×8 s','6×10 s','8×10 s','45 s'],['Rowing TRX','3×8','3×10','3×8 explosif','60 s'],['Fentes sautées, par jambe','3×5','3×6','3×6','60 s'],['Tenue haute de traction, puis pompe basse (effort fort, pas à fond)','3×8 s','3×8 s','3×8 s','60 s']],
+B:[['Corde 20 s vite / 10 s repos','1 bloc de 8','2 blocs de 8','3 blocs de 8','2 min'],['Vélo 15 s sprint / 45 s souple','8 tours','10 tours','12 tours','-'],['Tsugi-ashi et tai-sabaki','3×1 min','4×1 min','4×1 min 30','30 s'],['Combat simulé 4 min : déplacements, élastique en marchant, entrée (20 s actif / 10 s marche)','1','2','3','3 min'],['Chaise ou gainage','2×30 s','2×30 s','2×30 s','45 s']],
+C:[['Suspension bras à 90°','3×10 s','4×15 s','4×15 s + gilet','60 s'],['Kumi-kata serviette sur la barre','4×10 s','5×10 s','6×10 s','45 s'],['Chaise ou gainage','3×30 s','3×40 s','3×45 s + gilet','45 s'],['Pompes TRX ou Y-T','3×8','3×10','3×10','60 s'],['Rotations élastique, par côté','3×10','3×12','3×10 rapides','45 s'],['Uchi-komi élastique lent, pause 2 s en projection, par côté','2×6','2×6','2×6','45 s'],['Vélo en aisance','15 min','20 min','20 min','-']]};
+const T=['Pompes max','Tractions max','Suspension 90° (s)','Uchi-komi en 30 s','Sauts de corde en 1 min','Squats sautés en 30 s'];
+let page='Séance',timer=null,lock=null;
+const stop=()=>{clearInterval(timer);timer=null;lock&&lock.release();lock=null};
+function chrono(seq){stop();navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{});
+ let i=0,end=Date.now()+seq[0][1]*1000;const tick=()=>{let r=Math.ceil((end-Date.now())/1000);
+ if(r<=0){i++;navigator.vibrate&&navigator.vibrate(200);beep();if(i>=seq.length){stop();t.textContent='Fini';return}end=Date.now()+seq[i][1]*1000;r=seq[i][1]}
+ t.innerHTML=r+'<div style="font-size:22px">'+seq[i][0]+'</div>'};tick();timer=setInterval(tick,200)}
+let ac;function beep(){if(!ac)return;const o=ac.createOscillator();o.connect(ac.destination);o.frequency.value=880;o.start();o.stop(ac.currentTime+.2)}
+function go(seq){ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();chrono(seq)}
+const rep=(n,a)=>Array(n).fill(a).flat();
+const opt=(a,v)=>a.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('');
+function show(p){stop();page=p;let h='';
+if(p=='Séance'){const ph=D.w<5?1:D.w<9?2:3,light=D.w%4==0;
+ h=`<div class="c">Semaine <select onchange="D.w=+this.value;save();show(page)">${opt([1,2,3,4,5,6,7,8,9,10,11,12],D.w)}</select> ${['Base','Puissance','Vitesse'][ph-1]}${light?'<br><b>Semaine allégée : moitié des séries, puis tests.</b>':''}
+ <p>${['matin','après-midi'].map(c=>`<button class="${D.cy==c?'on':''}" onclick="D.cy='${c}';save();show(page)">${c}</button>`).join(' ')}<br>Créneau conseillé : ${D.cy=='matin'?'vers 15h-16h':'vers 9h-10h'}. Mardi et vendredi : judo, avec 2×10 entrées légères à l’élastique à l’échauffement.</p>
+ ${[['A','lundi'],['B','mercredi'],['C','jeudi']].map(([s,j])=>`<button class="${D.s==s?'on':''}" onclick="D.s='${s}';save();show(page)">${s} ${j}</button>`).join(' ')}</div><div class="c">Échauffement 10 min. Jamais à l’échec.</div>`;
+ h+=S[D.s].map((e,i)=>{const k=D.w+D.s+i;return `<label class="c" style="display:block"><input type="checkbox" ${D.done[k]?'checked':''} onchange="D.done['${k}']=this.checked;save()"> <b>${e[0]}</b><br>${e[ph]}, repos ${e[4]}</label>`}).join('');
+ if(D.s=='B'){const b=light?1:ph;h+=`<div class="c"><div id="t">0</div><button onclick="go([['Prêt',5]].concat(rep(${b},rep(8,[['VITE',20],['Repos',10]]).concat([['Pause',120]])).slice(0,-1)))">Lancer la corde</button> <button onclick="go([['Prêt',5]].concat(rep(${light?5:6+ph*2},[['SPRINT',15],['Souple',45]])))">Lancer le vélo</button> <button onclick="stop()">Arrêter</button></div>`}}
+if(p=='Suivi'){h=`<div class="c">Effort <select id="e">${opt([1,2,3,4,5,6,7,8,9,10],6)}</select> Sommeil <select id="so">${opt([1,2,3,4,5],3)}</select><p>Poids <input id="kg" inputmode="decimal" size="5"> kg</p><p>Séance <select id="se">${opt(['A','B','C','Judo','Compétition'],D.s)}</select> <button onclick="D.log.unshift([new Date().toLocaleDateString('fr-FR'),D.w,se.value,e.value,so.value,kg.value.replace(',','.')]);save();show(page)">Enregistrer</button></p></div>`;
+ h+=D.log.map((l,i)=>`<div class="c">${l[0]}, S${l[1]} : <b>${l[2]}</b>, effort ${l[3]}, sommeil ${l[4]}${l[5]?', '+(+l[5]||'?')+' kg'+(l[5]>65?' ⚠️':''):''} <button onclick="if(this.dataset.ok){D.log.splice(${i},1);save();show(page)}else{this.dataset.ok=1;this.textContent='Confirmer'}">Effacer</button></div>`).join('')}
+if(p=='Tests'){h=T.map((n,i)=>`<div class="c"><b>${n}</b><br>${['Départ','S4','S8','S12'].map((c,j)=>`${c} <input size="3" inputmode="numeric" value="${+D.tests[i+'-'+j]||''}" onchange="D.tests['${i}-${j}']=this.value;save()">`).join(' ')}</div>`).join('')+`<div class="c">Sauvegarde : <button onclick="exp()">Copier mes données</button><p><input id="imp" placeholder="Coller une sauvegarde"> <button onclick="try{const x=JSON.parse(imp.value);if(!Array.isArray(x.log))throw 0;D=x;save();show(page)}catch(e){alert('Sauvegarde illisible')}">Restaurer</button></p></div>`}
+if(p=='Stress'){h=`<div class="c"><div id="t">0</div><button onclick="go(rep(30,[['Inspirez',5],['Expirez',5]]))">Cohérence 5 min</button> <button onclick="go(rep(3,[['Inspirez',4],['Expirez',8]]))">Avant le combat</button> <button onclick="stop()">Arrêter</button></div><div class="c">Veille : visualiser 3 min votre technique forte.<br>Combat : bouger, faire réagir, attaquer sur son pas, expirer.<br>Sur « matte » : une longue expiration, une seule consigne.</div><div class="c">Douleur dans la poitrine, malaise, palpitations : stop, avis médical (15 ou 112).</div>`}
+m.innerHTML=h;n.innerHTML=['Séance','Suivi','Tests','Stress'].map(x=>`<button class="${x==p?'on':''}" onclick="show('${x}')">${x}</button>`).join('')}
+function exp(){navigator.clipboard.writeText(JSON.stringify(D)).then(()=>alert('Copié : collez-le dans Notes'))}
+show(page);'serviceWorker'in navigator&&navigator.serviceWorker.register('sw.js');
+</script></body></html>
